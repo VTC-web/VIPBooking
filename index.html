@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SilverDrive – Booking</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto}
+html, body{height:100%; background:#000; color:white;}
+
+/* ===== BOOKING SECTION ===== */
+.booking-section{
+  min-height: 100vh; /* prend tout l'écran */
+  padding: 100px 20px 30px 20px; /* réduit le padding bottom pour coller le bas */
+  background:#000;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start; /* haut du formulaire collé au titre */
+}
+:root {
+  --booking-max-width: 1200px;
+}
+.booking-container {
+  max-width: var(--booking-max-width);
+  margin: auto;
+  position: relative;
+}
+
+/* TITLES */
+.booking-title{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:52px;
+  font-weight:500;
+  text-align:center;
+  margin-bottom:14px;
+}
+.booking-subtitle{
+  text-align:center;
+  font-size:15px;
+  color:rgba(255,255,255,.6);
+  margin-bottom:60px;
+}
+
+/* FORM */
+.booking-form, .confirmation-box{
+  background: rgba(255,255,255,0.05);
+  backdrop-filter:blur(25px);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:18px;
+  padding:50px 30px;
+}
+
+/* MODE SWITCH */
+.mode-switch{
+  display:flex;
+  gap:12px;
+  margin-bottom:30px;
+  position: relative;
+}
+.mode-switch button{
+  flex:1;
+  padding:14px;
+  border-radius:224px;
+  background:transparent;
+  border:1px solid rgba(255, 255, 255, 0.183);
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+  position: relative;
+  z-index: 1;
+}
+.mode-switch button.active{
+  background:rgba(255, 255, 255, 0.05);
+}
+.mode-switch::before {
+  content: "";
+  position: absolute;
+  top: -30px;
+  left: 0;
+  width: 100%;
+  height: 90px;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.08), transparent 80%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* LIGNES */
+.mode-lines {
+  position: relative;
+  height: 20px;
+  margin: 20px 0;
+}
+.mode-lines .line {
+  height: 0.5px;
+  background: #272727;
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.mode-lines .line.full { top: 0; }
+
+/* GROUPS ET INPUTS */
+.form-group{margin-bottom:30px}
+.form-group label{
+  display:block;
+  font-size:12px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.6);
+  margin-bottom:12px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;
+  padding:16px 18px;
+  background:rgba(0,0,0,0.6);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;
+  color:white;
+  font-size:15px;
+  outline:none;
+  margin-bottom:14px;
+}
+.form-group textarea{resize:none;height:120px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.checkbox-line{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px}
+.checkbox-line input{width:auto;margin:0}
+
+/* ADDRESS SUGGESTIONS */
+.address-suggestions{
+  position:absolute;
+  background:#0b0b0b;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:12px;
+  margin-top:6px;
+  max-height:220px;
+  overflow-y:auto;
+  z-index:9999;
+}
+.address-suggestions div{
+  padding:12px 14px;
+  cursor:pointer;
+  font-size:14px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.address-suggestions div:hover{ background:rgba(255,255,255,.08); }
+
+/* BUTTON */
+.booking-button{
+  width:100%;
+  padding:15px;
+  border-radius:12px;
+  border:1px solid rgba(255, 255, 255, 0.35);
+  background:white;
+  color:rgb(0, 0, 0);
+  font-size:18px;
+  font-weight:600;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:14px;
+  cursor:pointer;
+  transition:.3s ease;
+}
+.booking-button:hover{
+  background:rgba(255, 255, 255, 0.762);
+  border-color:rgba(255,255,255,0.55);
+}
+.hidden{display:none}
+
+/* CONFIRMATION & CONTACT */
+.confirmation-wrapper{
+  display:flex;
+  gap:20px;
+  margin-top:40px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.confirmation-wrapper.show{ opacity: 1; transform: translateY(0); }
+.confirmation-box{flex:2}
+.contact-box{flex:1}
+
+/* MEDIA QUERY POUR MOBILE */
+@media screen and (max-width: 1000px) {
+  .confirmation-wrapper{flex-direction: column;}
+  .confirmation-box,.contact-box{flex: unset;width: 100%;}
+}
+</style>
+</head>
+
+<body>
+<section class="booking-section">
+<div class="booking-container">
+
+<a href="tel:+33605998211" id="callCTA" title="Appeler maintenant">
+  <img id="callLogo" src="logo_call.png" alt="Appel" />
+</a>
+
+<style>
+#callCTA {
+  position: fixed;
+  bottom: 18px;
+  right: 13px;
+  background-color: #1e1e1e;
+  color: white;
+  padding: 10px 10px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  z-index: 9999;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+#callCTA img { width: 24px; height: 24px; filter: grayscale(100%); }
+#callCTA:hover { background-color: #777; }
+</style>
+
+<h1 class="booking-title">Book Your Chauffeur</h1>
+<p class="booking-subtitle">Premium transportation, perfectly tailored.</p>
+
+<form class="booking-form" id="bookingForm">
+<div class="mode-switch">
+  <button type="button" id="nowBtn" class="active">Instant Booking</button>
+  <button type="button" id="planBtn">Plan Ahead</button>
+</div>
+<div class="mode-lines">
+  <div class="line full"></div>
+  <div class="line partial"></div>
+</div>
+
+<div class="form-group hidden" id="dateTimeGroup">
+<label>Date & Time</label>
+<div class="form-row">
+<input type="date" id="dateField">
+<input type="time" id="timeField">
+</div>
+</div>
+
+<div class="form-group">
+<label>Trip Type</label>
+<select required id="tripType">
+<option value="">Select trip</option>
+<option>Airport</option>
+<option>Personal</option>
+<option>Business</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Route</label>
+<input type="text" class="address-input" id="pickup" placeholder="Pick-up address" required>
+<input type="text" class="address-input" id="dropoff" placeholder="Drop-off address" required>
+
+<div class="checkbox-line">
+  <input type="checkbox" id="extraStop">
+  <label for="extraStop">Add stop / return</label>
+</div>
+
+<input type="text" id="extraAddress" class="address-input hidden" placeholder="Additional stop / return address">
+</div>
+
+<div class="form-group">
+<label>Vehicle Type</label>
+<select id="vehicleType" required>
+<option value="">Select vehicle</option>
+<option value="berline">Berline</option>
+<option value="suv">SUV</option>
+<option value="van">Van</option>
+</select>
+</div>
+
+<div class="form-group hidden" id="optionsBox">
+<label>Additional Options</label>
+<div class="checkbox-line">
+  <input type="checkbox" id="opt1">
+  <label for="opt1">Chauffeur premium</label>
+</div>
+<div class="checkbox-line">
+  <input type="checkbox" id="opt2">
+  <label for="opt2">Baby seat</label>
+</div>
+<div class="checkbox-line">
+  <input type="checkbox" id="opt3">
+  <label for="opt3">Airport sign welcome</label>
+</div>
+</div>
+
+<div class="form-group">
+<label>Passengers & Luggage</label>
+<div class="form-row">
+<input type="number" id="passengers" min="1" placeholder="Passengers">
+<input type="number" min="1" placeholder="Luggage">
+</div>
+</div>
+
+<div class="form-group">
+<label>Additional Notes</label>
+<textarea id="notes" placeholder="VIP requests, flight number, chauffeur language…"></textarea>
+</div>
+
+<button class="booking-button" type="submit" id="requestBtn">
+<span>Request Chauffeur</span><span>→</span>
+</button>
+
+</form>
+</div>
+</section>
+
+<script>
+// ======= SCRIPT IDENTIQUE AU TIEN =======
+const nowBtn=document.getElementById("nowBtn");
+const planBtn=document.getElementById("planBtn");
+const dateTimeGroup=document.getElementById("dateTimeGroup");
+nowBtn.onclick=()=>{
+  nowBtn.classList.add("active");
+  planBtn.classList.remove("active");
+  dateTimeGroup.classList.add("hidden");
+};
+planBtn.onclick=()=>{
+  planBtn.classList.add("active");
+  nowBtn.classList.remove("active");
+  dateTimeGroup.classList.remove("hidden");
+};
+
+const dateField=document.getElementById("dateField");
+dateField.min=new Date().toISOString().split("T")[0];
+
+const vehicleType=document.getElementById("vehicleType");
+const passengers=document.getElementById("passengers");
+const optionsBox=document.getElementById("optionsBox");
+vehicleType.addEventListener("change",()=>{
+  optionsBox.classList.toggle("hidden", vehicleType.value==="");
+  if(vehicleType.value==="berline") passengers.max=3;
+  if(vehicleType.value==="suv") passengers.max=5;
+  if(vehicleType.value==="van") passengers.max=8;
+});
+
+document.getElementById("extraStop").addEventListener("change",e=>{
+  document.getElementById("extraAddress").classList.toggle("hidden", !e.target.checked);
+});
+
+document.querySelectorAll(".address-input").forEach(input=>{
+  let box;
+  input.addEventListener("input", async ()=>{
+    const q=input.value.trim();
+    if(q.length<3){ if(box) box.remove(); return; }
+    try{
+      const res=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`);
+      const data=await res.json();
+      if(box) box.remove();
+      box=document.createElement("div");
+      box.className="address-suggestions";
+      input.parentNode.style.position="relative";
+      input.parentNode.appendChild(box);
+      data.forEach(place=>{
+        const item=document.createElement("div");
+        item.textContent=place.display_name;
+        item.onclick=()=>{ input.value=place.display_name; box.remove(); };
+        box.appendChild(item);
+      });
+    }catch(err){ if(box) box.remove(); }
+  });
+  document.addEventListener("click",e=>{ if(box && !input.contains(e.target)) box.remove(); });
+});
+
+const bookingForm = document.getElementById("bookingForm");
+const requestBtn = document.getElementById("requestBtn");
+
+requestBtn.addEventListener("click", e=>{
+  e.preventDefault();
+  const inputs = bookingForm.querySelectorAll("input[required], select[required]");
+  for(let inp of inputs){ if(!inp.value.trim()){ alert("Veuillez remplir tous les champs requis."); return; } }
+
+  const tripType = document.getElementById("tripType").value;
+  const pickup = document.getElementById("pickup").value;
+  const dropoff = document.getElementById("dropoff").value;
+  const extraAddress = document.getElementById("extraAddress").value;
+  const vehicle = document.getElementById("vehicleType").value;
+  const passengersVal = document.getElementById("passengers").value;
+  const notes = document.getElementById("notes").value;
+  const options = [];
+  if(document.getElementById("opt1").checked) options.push("Chauffeur premium");
+  if(document.getElementById("opt2").checked) options.push("Baby seat");
+  if(document.getElementById("opt3").checked) options.push("Airport sign welcome");
+
+  bookingForm.style.display = "none";
+
+  const confirmationWrapper = document.createElement("div");
+  confirmationWrapper.className = "confirmation-wrapper";
+  const optionsText = options.length ? options.join(", ") : "None";
+
+  confirmationWrapper.innerHTML = `
+    <div class="confirmation-box">
+      <h2>Confirmation</h2>
+      <p><strong>Trip Type:</strong> ${tripType}</p>
+      <p><strong>Pick-up:</strong> ${pickup}</p>
+      <p><strong>Drop-off:</strong> ${dropoff}</p>
+      ${extraAddress ? `<p><strong>Extra Stop:</strong> ${extraAddress}</p>` : ""}
+      <p><strong>Vehicle:</strong> ${vehicle}</p>
+      <p><strong>Passengers:</strong> ${passengersVal}</p>
+      <p><strong>Options:</strong> ${optionsText}</p>
+      <p><strong>Notes:</strong> ${notes}</p>
+    </div>
+    <div class="contact-box">
+      <div class="form-group">
+        <label>Contact Details</label>
+        <input type="text" id="fullname" placeholder="Full name" required>
+        <input type="tel" id="phone" placeholder="+33 6…" required>
+        <input type="email" id="email" placeholder="Email (optional)">
+      </div>
+      <button class="booking-button" id="finalBookingBtn">Confirmer & Envoyer WhatsApp</button>
+    </div>
+  `;
+  document.querySelector(".booking-container").appendChild(confirmationWrapper);
+  setTimeout(() => confirmationWrapper.classList.add("show"), 10);
+
+  document.getElementById("finalBookingBtn").addEventListener("click", e=>{
+    e.preventDefault();
+    const fullname = document.getElementById("fullname").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const email = document.getElementById("email").value.trim();
+    if(!fullname || !phone){ alert("Veuillez remplir le nom et le numéro de téléphone."); return; }
+
+    const message = `Nouvelle réservation :\n
+Nom: ${fullname}\n
+Téléphone: ${phone}\n
+Email: ${email || "N/A"}\n
+Trip Type: ${tripType}\n
+Pick-up: ${pickup}\n
+Drop-off: ${dropoff}\n
+${extraAddress ? `Extra Stop: ${extraAddress}\n` : ""}
+Vehicle: ${vehicle}\n
+Passengers: ${passengersVal}\n
+Options: ${optionsText}\n
+Notes: ${notes}`;
+
+    const whatsappNumber = "33605998211";
+    const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    window.location.href = whatsappLink;
+  });
+});
+</script>
+</body>
+</html>
